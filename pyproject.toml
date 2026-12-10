@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decisionscore"
+version = "0.1.0"
+description = "Score a summary against its source with DecisionScore."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "torch",
+  "transformers>=5.19.0",
+  "peft==0.21.2",
+  "safetensors>=0.8.0",
+  "huggingface-hub>=0.35",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

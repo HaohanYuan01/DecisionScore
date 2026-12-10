@@ -1,133 +1,128 @@
-# Project page template
+# DecisionScore
 
-The ForgePrint project page, stripped of ForgePrint. Astro + Tailwind + MDX,
-originally [Roman Hauksson's academic project page template][tmpl], plus the
-fixes and components that came out of actually shipping one.
+Reference implementation of **DecisionScore: Exploring Decision Models for Summarization Evaluation**.
 
-[tmpl]: https://github.com/RomanHauksson/academic-project-astro-template
+DecisionScore scores how well a summary is supported by its source, or how much of the source it covers. The output is P(Yes) for one question — one forward pass, no generated text.
 
-Built and verified: `npm run build` passes with 0 errors on a fresh copy.
+[**Project page**](https://haohanyuan01.github.io/DecisionScore/) · [**Paper**](https://haohanyuan01.github.io/DecisionScore/paper.pdf) · [**DS-FT adapter on Hugging Face**](https://huggingface.co/HaohanYuan01/DecisionScore-FT)
 
-## Start a new paper's page
+```
+DecisionScore/
+  evaluate.py
+  src/decisionscore/     DS-FT and DS-ZS
+  web/                   source of the project page
+```
+
+Two models:
+
+- **DS-FT** is a LoRA adapter on [LiquidAI/d1-2B](https://huggingface.co/LiquidAI/d1-2B), revision `652f920e544ea37f81e4b0ce89b81d4ed0da90b1`. It is published at [HaohanYuan01/DecisionScore-FT](https://huggingface.co/HaohanYuan01/DecisionScore-FT) and downloaded on first use.
+- **DS-ZS** is the zero-shot decision model, either `d1-ultra` or `jev-1.13`, called through the decisions API.
+
+## Installation
+
+The adapter was trained and scored with PyTorch 2.14.1 (CUDA 13.0), Transformers 5.19.0, and PEFT 0.21.2. Install a CUDA build of PyTorch first, then:
 
 ```bash
-cp -r E:/CodeUHM/project-page-template E:/CodeUHM/<Paper>_site
-cd E:/CodeUHM/<Paper>_site/web
-npm install
-npm run dev          # http://localhost:4321
+pip install -e .
 ```
 
-Then, in order:
+The base model and the adapter are both downloaded from Hugging Face the first time DS-FT runs; neither is stored in this repository. To use a local adapter instead, put it in `checkpoints/ds-ft/` — a directory found there takes precedence over the Hub — or pass `adapter=` explicitly.
 
-1. `src/paper.mdx` — the whole page is this one file. Every `TODO` is a slot.
-2. Figures: render the paper's PDFs into `src/assets/figures/` (see below).
-3. `public/paper.pdf` — a copy of the arXiv build.
-4. `public/thumbnail.png` — 1200x630, usually a crop of the teaser figure, then
-   uncomment `thumbnail:` in the frontmatter. Without it a shared link has no
-   preview image, which costs real clicks.
-5. `bibliography.bib` — `python tools/build_bibliography.py ../../<paper>/bib`.
+## DS-FT
 
-## Deploy
+```python
+from decisionscore import DecisionScore
 
-Create an empty GitHub repo named after the paper, push this directory to
-`main`, then **Settings → Pages → Source: GitHub Actions**. That is all; the
-URL is `https://<user>.github.io/<repo>/`.
+scorer = DecisionScore.finetuned(device="cuda")
+scores = scorer.score(
+    sources=["The source document."],
+    summaries=["A summary of that document."],
+)
+```
 
-`.github/workflows/astro.yml` carries two fixes over the upstream template:
+`scores[0]` is P(Yes). The loader checks that the adapter's `val_metrics.json` is step 800 before attaching it.
 
-- `BUILD_PATH: "web"`, so the repository root stays free for the code and
-  evaluation suite the paper points readers at.
-- The *Detect package manager* step probes `${{ env.BUILD_PATH }}`, not the
-  repository root. Upstream it probes the root, so with the site in `web/` it
-  finds no `package.json` and the deploy fails before it starts.
+**P(Yes) depends on which other rows share its batch.** DS-FT uses batches of 4, the size used for the reported scores. Pass `chunk` to `finetuned` only when you intend to change that, and be aware that scores produced at a different batch size are not directly comparable with the numbers in the paper.
 
-`--site` and `--base` come from `actions/configure-pages`, so nothing needs
-configuring per repository and moving the site between repos changes no code.
+## DS-ZS
 
-## Figures: render them big
+Set `OPENROUTER_API_KEY`, then:
 
-The figures in a paper are sized for a column a few inches wide. Rasterise at
-the density the web needs, not the density LaTeX needed:
+```python
+scorer = DecisionScore.zeroshot("d1-ultra")
+scores = scorer.score(sources=["..."], summaries=["..."])
+```
+
+`jev-1.13` is the other zero-shot model. Each row is a separate request. The response used here is the `noul` probability.
+
+## Coverage
+
+Faithfulness is the default question. Coverage takes a task instruction for every row:
+
+```python
+scores = scorer.score_coverage(sources, summaries, instructions=["Summarize the main points."])
+```
+
+The question strings live in `src/decisionscore/questions.py`.
+
+A sentence uses the same call with `SENTENCE`, and the `summary` argument is that sentence. For a key fact, put the summary in `sources`, the fact in `summaries`, and pass `PRESENT` together with `FACT_TASK`:
+
+```python
+from decisionscore.questions import FACT_TASK, PRESENT, SENTENCE
+
+scorer.score(sources, sentences, SENTENCE)
+scorer.score(summaries, facts, PRESENT, [FACT_TASK] * len(facts))
+```
+
+## Evaluation
+
+`data.jsonl` has one row per summary:
+
+```json
+{"source": "...", "summary": "...", "label": 1.0, "group": "article-1"}
+```
+
+`group` is the document id. PairAcc and Spearman are averaged over documents. AUROC treats a label of exactly 1 as the positive class. MAE uses the raw label.
 
 ```bash
-pdftoppm -png -r 300 -singlefile ../../<paper>/figures/pdf/fig_teaser.pdf \
-         src/assets/figures/fig_teaser
+python evaluate.py --jsonl data.jsonl --model ft --task faith
+python evaluate.py --jsonl data.jsonl --model zs --zs-name d1-ultra --task faith
+python evaluate.py --jsonl data.jsonl --model ft --task coverage --out scored.jsonl
+python evaluate.py --jsonl data.jsonl --model ft --task sentence
+python evaluate.py --jsonl data.jsonl --model ft --task present
 ```
 
-Use a **higher** `-r` for figures the paper drew small. A 190x128pt half-column
-figure at 220 dpi is only 582px wide; the page then stretches it across an
-800px column and it looks soft on any retina screen. Those want 600-800 dpi.
-Astro converts to AVIF with responsive sizes at build time, so oversampling
-costs nothing at the far end.
+`--task` is `faith`, `coverage`, `sentence`, or `present`. For `sentence`, `summary` is that sentence. Coverage rows need `instruction`. For `present`, `source` is the summary, `summary` is the key fact, and a missing `instruction` uses `FACT_TASK`.
 
-`src/components/Picture.astro` takes `maxWidth` for figures that should not
-fill the column:
+When a summary is judged one sentence at a time, average those sentence scores and drop the summary if any sentence has no score. PairAcc then uses one row per summary.
 
-```astro
-<Picture src={figHeatmap} maxWidth="32rem" alt="..." />
+PairAcc ignores pairs whose gold labels are equal, and skips a document that has no such pair. A tie in the predicted scores counts as 0.5. Spearman correlates midranks, so tied values share one rank. A document with fewer than two rows, or with no variation in the labels or the scores, is left out of the average.
+
+## Checkpoint
+
+The adapter is rank 16, alpha 32, selected at step 800. The vision tower and multimodal projector are not part of it.
+
+SHA-256 of `adapter_model.safetensors`:
+
+`066b92f2f72aedd519a2f8069ae60ae876a9360812fca55fabb581ece34f11cf`
+
+DS-ZS has no local weights; `d1-ultra` and `jev-1.13` are called from the same package.
+
+## Licensing
+
+**The code in this repository is MIT licensed** — see [`LICENSE`](LICENSE).
+
+**The DS-FT adapter is not.** It is a derivative work of `LiquidAI/d1-2B` and carries the **LFM Open License v1.0**, whose terms include a Commercial Use limitation for legal entities with annual revenue of USD 10,000,000 or more. That limitation passes to anyone who uses the adapter. Research and non-commercial use is unrestricted. The full text ships with the adapter on [Hugging Face](https://huggingface.co/HaohanYuan01/DecisionScore-FT).
+
+## Citation
+
+```bibtex
+@misc{yuan2026decisionscore,
+  title         = {DecisionScore: Exploring Decision Models for Summarization Evaluation},
+  author        = {Yuan, Haohan and Niu, Xi and Tan, Zhen and Xu, Depeng and Zhang, Haopeng},
+  year          = {2026},
+  eprint        = {ARXIV_ID},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL}
+}
 ```
-
-## Tables: render the paper's own LaTeX, never retype
-
-Retyped tables drift from the paper. `tools/` compiles the paper's real table
-sources instead:
-
-- `_preamble.tex` — copies the macros and colours a table needs (`\method`,
-  `\ci`, row tints) and makes the float, caption and label no-ops, so the
-  caption can be selectable HTML on the page instead of baked into an image.
-  `\citeyearpar` maps to plain years, so no bibliography run is needed; add a
-  key there when you add a baseline.
-- `render_table.tex.example` — copy it per table, point it at the table source.
-
-Run from the **paper root**, not from here:
-
-```bash
-pdflatex -include-directory=<site>/web/tools -output-directory=out \
-         <site>/web/tools/render_table1.tex
-pdfcrop --margins 6 out/render_table1.pdf out/t1.pdf
-pdftoppm -png -r 300 -singlefile out/t1.pdf web/src/assets/tables/table1
-```
-
-Size the result so its glyphs match the body text. Measure rather than guess —
-the main ForgePrint table first shipped rendering at 18.8px against 16px body
-text, which read as a size too big before anyone could say why.
-
-## References
-
-The page has no inline citations if the figures carry them. `rehype-citation`
-only emits entries it sees cited, so list those keys under `noCite:` in the
-frontmatter or the reference list comes out empty.
-
-`build_bibliography.py` drops `editor`, `publisher`, `address` and `month`.
-Paper bibs mix full ACL Anthology entries carrying those with minimal ones that
-do not; BibTeX styles paper over the difference, the APA CSL used here does
-not, and the same venue renders two different ways.
-
-## Numbering
-
-Number figures and tables **as they appear on the page**, not as the paper
-numbers them. A page that shows the paper's Figures 1-5 but only its Tables 2
-and 4 should say Table 1 and Table 2. A reader who sees "Table 2" with no
-Table 1 assumes something is missing.
-
-## What is in here
-
-| Path | |
-|---|---|
-| `web/src/paper.mdx` | The page. The only file with content in it. |
-| `web/src/components/` | Generic. `TableOfContents`, `Collapsible`, `ScrollableFigure` and `CitedTable` were added for ForgePrint; the rest is upstream. |
-| `web/recipes/` | Two paper-specific widgets kept as worked examples. See its README. |
-| `web/tools/` | LaTeX table rendering, bibliography generation, citation-overlay measurement. |
-| `web/src/assets/cover-*.jpg` | UNC Charlotte, for the header background. |
-
-## Things that cost time the first round
-
-- **Captions inherit `<Wide>`.** A caption inside a breakout figure runs the
-  full width and, on a wide screen, slides under the fixed table of contents.
-  Both figure components now pin captions to `--maximum-text-width`.
-- **The table of contents sits over the header photo** until you scroll past
-  it. It fades in; do not remove that.
-- **Do not throttle scroll handlers with `requestAnimationFrame`** — it is
-  paused in a background tab, and the active-section highlight silently stops.
-- **`prose` vs `prose-lg`** in `src/pages/index.astro` is a ~10% change to the
-  whole page's height. It is the cheapest length lever there is.

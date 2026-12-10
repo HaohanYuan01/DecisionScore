@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+
+# The DS-FT adapter lives on the Hugging Face Hub, not in this repository.
+checkpoints/
