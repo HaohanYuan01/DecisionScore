@@ -20,11 +20,16 @@ Two models:
 
 ## Installation
 
-The adapter was trained and scored with PyTorch 2.14.1 (CUDA 13.0), Transformers 5.19.0, and PEFT 0.21.2. Install a CUDA build of PyTorch first, then:
+The reported numbers were produced with PyTorch 2.14.1 and torchvision 0.29.1, both CUDA 13.0 builds, together with Transformers 5.19.0, PEFT 0.21.2 and Accelerate 1.15.0. Those PyTorch wheels are not on PyPI, so install them from PyTorch's cu130 index first:
 
 ```bash
+pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
 pip install -e .
 ```
+
+`requirements.txt` pins the full set if you want to reproduce the environment exactly; it carries the extra index URL, so `pip install -r requirements.txt` works on its own.
+
+torchvision and pillow are required even though nothing here scores images: d1-2B is a vision-language model, and its remote modeling code imports them when the model loads.
 
 The base model and the adapter are both downloaded from Hugging Face the first time DS-FT runs; neither is stored in this repository. To use a local adapter instead, put it in `checkpoints/ds-ft/` — a directory found there takes precedence over the Hub — or pass `adapter=` explicitly.
 

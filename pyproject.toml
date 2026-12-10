@@ -10,10 +10,13 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "torch",
-  # d1-2B's remote modeling code imports torchvision on load.
+  # d1-2B is a vision-language model; its remote modeling code imports
+  # torchvision and pillow at load time, even for text-only scoring.
   "torchvision",
+  "pillow",
   "transformers>=5.19.0",
   "peft==0.21.2",
+  "accelerate>=1.15",
   "safetensors>=0.8.0",
   "huggingface-hub>=1.16",
 ]

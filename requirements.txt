@@ -1,4 +1,16 @@
-torch==2.14.1
+# The exact versions the reported numbers were produced with.
+#
+# torch and torchvision are CUDA 13.0 builds and are not on PyPI, so this file
+# points pip at PyTorch's cu130 index as well. torchvision is needed even when
+# only the text path is used: d1-2B is a vision-language model and its remote
+# modeling code imports it at load time.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
 transformers==5.19.0
 peft==0.21.2
+accelerate==1.15.0
+pillow==13.0.0
 safetensors==0.8.0
+huggingface_hub==2.4.0
