@@ -2,4 +2,3 @@ torch==2.14.1
 transformers==5.19.0
 peft==0.21.2
 safetensors==0.8.0
-huggingface-hub==0.35.3
