@@ -59,7 +59,13 @@ def load(device: str = "cuda", adapter: Path | None | _Auto = DEFAULT_ADAPTER):
     calibration = importlib.import_module(package + ".calibration")
     calib_path = model.d1_file("calibration.json", required=False)
     loaded = calibration.Calibration.load(calib_path) if calib_path else None
-    engine = runner.SystemOne(model=model, tokenizer=tokenizer, calibration=loaded, device=device)
+    # Build on the host and move once the adapter is attached. SystemOne places
+    # the model on its device in __init__, and PEFT then loads the adapter onto
+    # whatever device the model already sits on — a direct safetensors load that
+    # fails wherever CUDA is not really there yet, such as outside a ZeroGPU
+    # @spaces.GPU function. Attaching first and moving afterwards also keeps the
+    # base and adapter weights off the accelerator until both are ready.
+    engine = runner.SystemOne(model=model, tokenizer=tokenizer, calibration=loaded, device="cpu")
     if adapter is not None:
         metrics = json.loads((adapter / "val_metrics.json").read_text(encoding="utf-8"))
         if metrics.get("step") != STEP:
@@ -71,6 +77,8 @@ def load(device: str = "cuda", adapter: Path | None | _Auto = DEFAULT_ADAPTER):
         engine.model.config.use_cache = False
         for param in engine.model.parameters():
             param.requires_grad_(False)
+    engine.device = torch.device(device)
+    engine.model.to(engine.device)
     return engine
 
 
