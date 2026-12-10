@@ -10,6 +10,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "torch",
+  # d1-2B's remote modeling code imports torchvision on load.
+  "torchvision",
   "transformers>=5.19.0",
   "peft==0.21.2",
   "safetensors>=0.8.0",
