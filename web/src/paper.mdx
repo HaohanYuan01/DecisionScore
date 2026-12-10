@@ -79,7 +79,7 @@ A summary can fail in two ways, and most automatic evaluators measure only the f
 * **Document**: The merger was agreed at \$4.2 billion and still needs antitrust approval.
 * **Summary**: The two companies have agreed to merge. — *faithful, but incomplete*
 
-DecisionScore evaluates both by asking a **decision model** a yes/no question and reading the probability of "Yes" as the score — one forward pass, no generated text. The leaderboards below compare it with nine other evaluators across nine benchmarks, with what each costs to run.
+DecisionScore evaluates both by asking a **decision model** a yes/no question and reading the probability of "Yes" as the score — one forward pass, no generated text. The leaderboards below compare it with seven baseline evaluators across nine benchmarks, with what each costs to run.
 
 </HighlightedSection>
 
@@ -132,7 +132,7 @@ Most trained evaluators target faithfulness alone, so this is where the field is
 
 \* UniEval's relevance score needs a reference summary, so it is excluded from the REALSumm comparison and its time is not comparable with the reference-free evaluators. Among reference-free local evaluators, DecisionScore-FT is the fastest.
 
-DecisionScore-FT takes the top spot on REALSumm with **one judgment per summary**, while the baselines that come close either call a frontier model per sentence or need a reference.
+DecisionScore-FT takes the top spot on REALSumm with **one judgment per summary**, ahead of FineSurE, which extracts key facts with a frontier model before scoring them. UniEval has no REALSumm entry at all: its relevance score needs a reference summary.
 
 <Collapsible summary="Coverage table with Spearman correlations">
   <ScrollableFigure minWidth="40rem">
@@ -149,7 +149,7 @@ $$
 \mathrm{DS}(d, s, p) = P_\theta(y = 1 \mid d, s, p)
 $$
 
-The questions are the literal prompts, not a rating rubric. For faithfulness: *"Is this summary sentence fully supported by the source document, without contradictions or unsupported factual claims?"* For coverage: *"Is the information in this source sentence stated in or clearly entailed by the summary?"*, weighted by a second question asking whether that sentence is important enough to belong in a summary at all.
+The questions are the literal prompts, not a rating rubric. For faithfulness: *"Evaluate how well the factual claims in the summary align with the evidence in the source. Consider both supported and unsupported claims. Rate the overall degree of factual support."* For coverage, zero-shot, each source sentence gets *"Is the information in this source sentence stated in or clearly entailed by the summary?"*, weighted by a second question asking whether that sentence is important enough to belong in a summary at all.
 
 We study this in two settings. **DecisionScore-ZS** calls hosted decision models with no training. **DecisionScore-FT** fine-tunes d1-2B, a 1.92B-parameter model, jointly for both dimensions with LoRA, so one model answers either question depending on the prompt. Both are reference-free, and neither needs a generative model at inference time.
 
