@@ -55,7 +55,9 @@ export const COLUMN = "42rem";
   links={[
     { name: "Paper", url: "paper.pdf", icon: "ri:file-pdf-2-line" },
     { name: "arXiv (soon)", url: "#", icon: "academicons:arxiv" },
-    { name: "Code (coming soon)", url: "https://github.com/HaohanYuan01/DecisionScore", icon: "ri:github-line" },
+    { name: "Code", url: "https://github.com/HaohanYuan01/DecisionScore", icon: "ri:github-line" },
+    { name: "Model", url: "https://huggingface.co/HaohanYuan01/DecisionScore-FT", icon: "ri:robot-2-line" },
+    { name: "Demo", url: "https://huggingface.co/spaces/HaohanYuan01/DecisionScore", icon: "ri:play-circle-line" },
   ]}
 >
   <Picture slot="background" src={cover} alt="" priority />
@@ -198,7 +200,9 @@ Nor is it a property of the particular model. Fine-tuning a generative model of 
 
 ## Release
 
-We will release our code and the trained model.
+The code is at [github.com/HaohanYuan01/DecisionScore](https://github.com/HaohanYuan01/DecisionScore) under the MIT license. The fine-tuned adapter is at [HaohanYuan01/DecisionScore-FT](https://huggingface.co/HaohanYuan01/DecisionScore-FT) on the Hugging Face Hub, and there is a [live demo](https://huggingface.co/spaces/HaohanYuan01/DecisionScore) you can paste a document and a summary into.
+
+The adapter is a derivative work of `LiquidAI/d1-2B` and carries the **LFM Open License v1.0**, whose commercial-use limitation applies to entities with annual revenue of USD 10M or more. Research and non-commercial use is unrestricted. The code is separate and is MIT licensed.
 
 ## BibTeX
 
