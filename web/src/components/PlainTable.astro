@@ -1,0 +1,53 @@
+---
+// A table that is deliberately NOT a leaderboard.
+//
+// Markdown tables on this page route through Table.astro, which gives them the
+// ruled, zebra-striped, medal-ranked leaderboard treatment. That treatment is
+// wrong for a table whose point is a single measured property rather than a
+// ranking of who wins. Taking data as props instead of markdown keeps it out of
+// that mapping entirely, so the styling here is the whole story: booktabs-style
+// horizontal rules, no vertical rules, no stripes, no row tint.
+//
+// Cell values are emitted as HTML so a row can carry <strong> or a link.
+
+interface Props {
+  head: string[];
+  rows: string[][];
+  /** Column indices rendered left-aligned; the rest are centred. */
+  leftAlign?: number[];
+  width?: string;
+}
+
+const { head, rows, leftAlign = [0, 1], width = "46rem" } = Astro.props;
+const align = (i: number) => (leftAlign.includes(i) ? "text-left" : "text-center");
+---
+
+<div class="full-bleed overflow-x-auto px-6 py-2">
+  <table
+    class:list={[
+      "mx-auto border-collapse text-[0.88rem] leading-tight",
+      "[&_th]:px-3 [&_td]:px-3 [&_th]:py-2 [&_td]:py-1.5",
+      "[&_th]:border-0 [&_td]:border-0",
+      "border-t-2 border-b-2 border-zinc-400 dark:border-zinc-500",
+      "[&_thead_th]:border-b [&_thead_th]:border-zinc-300",
+      "dark:[&_thead_th]:border-zinc-600",
+      "[&_thead_th]:font-semibold [&_thead_th]:bg-transparent",
+    ]}
+    style={`width: min(${width}, 100%); min-width: 34rem;`}
+  >
+    <thead>
+      <tr>
+        {head.map((h, i) => <th class={align(i)} set:html={h} />)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            {r.map((c, i) => <td class={align(i)} set:html={c} />)}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

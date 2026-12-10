@@ -1,0 +1,218 @@
+---
+title: "DecisionScore: Exploring Decision Models for Summarization Evaluation"
+theme: device
+favicon: favicon.svg
+thumbnail: thumbnail.png
+description: "Leaderboards for summarization evaluators on faithfulness and coverage, with cost and speed. DecisionScore scores with decision probabilities instead of generated ratings: 0.888 overall faithfulness at about 1/70 of G-Eval's API cost, and a 1.9B local model that beats every hosted judge."
+
+noCite:
+  - "@liu-etal-2023-g"
+  - "@song-etal-2024-finesure"
+  - "@zha-etal-2023-alignscore"
+  - "@tang-etal-2024-minicheck"
+  - "@laban-etal-2022-summac"
+  - "@zhong-etal-2022-towards"
+  - "@scialom-etal-2021-questeval"
+  - "@fabbri-etal-2021-summeval"
+  - "@bhandari-etal-2020-evaluating"
+  - "@laban-etal-2024-summary"
+  - "@zhang-etal-2024-benchmarking"
+---
+
+import Header from "./components/Header.astro";
+import HighlightedSection from "./components/HighlightedSection.astro";
+import Figure from "./components/Figure.astro";
+import Picture from "./components/Picture.astro";
+import Wide from "./components/Wide.astro";
+import ScrollableFigure from "./components/ScrollableFigure.astro";
+import Collapsible from "./components/Collapsible.astro";
+import PlainTable from "./components/PlainTable.astro";
+
+import cover from "./assets/cover-charlotte-day.jpg";
+
+import figMethod from "./assets/paper/fig2_method.png";
+import figTies from "./assets/paper/fig6_tie_groups.png";
+import tabFaith from "./assets/paper/tab1_faithfulness.png";
+import tabCoverage from "./assets/paper/tab2_coverage.png";
+
+{/* Two widths, used everywhere. Anything breaking out of the text column gets
+    WIDE; anything sitting inside it gets COLUMN. Keeping to two values is what
+    makes the page read as one grid rather than a stack of loose blocks. */}
+export const WIDE = "60rem";
+export const COLUMN = "42rem";
+
+<Header
+  title="DecisionScore: Exploring Decision Models for Summarization Evaluation"
+  conference="9 benchmarks · 9,600+ annotated units · faithfulness and coverage · 1.9B local model"
+  authors={[
+    { name: "Haohan Yuan", institution: "UNC Charlotte" },
+    { name: "Xi Niu", institution: "UNC Charlotte" },
+    { name: "Zhen Tan", institution: "Stevens Institute of Technology" },
+    { name: "Depeng Xu", institution: "UNC Charlotte" },
+    { name: "Haopeng Zhang", institution: "UNC Charlotte", notes: ["*"] },
+  ]}
+  notes={[{ symbol: "*", text: "Corresponding author" }]}
+  links={[
+    { name: "Paper", url: "paper.pdf", icon: "ri:file-pdf-2-line" },
+    { name: "arXiv (soon)", url: "#", icon: "academicons:arxiv" },
+    { name: "Code (coming soon)", url: "https://github.com/HaohanYuan01/DecisionScore", icon: "ri:github-line" },
+  ]}
+>
+  <Picture slot="background" src={cover} alt="" priority />
+</Header>
+
+<HighlightedSection>
+
+## Faithfulness and coverage
+
+A summary can fail in two ways, and most automatic evaluators measure only the first.
+
+**Faithfulness** asks whether the summary says anything the document does not support:
+
+* **Document**: The 1975–76 season was the 30th season of the National Basketball Association.
+* **Summary**: The 1975–76 season was the NBA's 13th season. — *unfaithful*
+
+**Coverage** asks whether the summary includes what actually matters:
+
+* **Document**: The merger was agreed at \$4.2 billion and still needs antitrust approval.
+* **Summary**: The two companies have agreed to merge. — *faithful, but incomplete*
+
+DecisionScore evaluates both by asking a **decision model** a yes/no question and reading the probability of "Yes" as the score — one forward pass, no generated text. The leaderboards below compare it with nine other evaluators across nine benchmarks, with what each costs to run.
+
+</HighlightedSection>
+
+## Leaderboard 1 — Faithfulness
+
+The three named columns are **held-out benchmarks**, never used for fine-tuning or checkpoint selection, reported as AUROC. **Transfer** averages all five held-out metrics, **Overall** all ten across seven benchmarks. **Per 1k** is what it takes to score 1,000 summaries, as a dollar figure for the hosted evaluators and as wall-clock seconds for the ones that run locally.
+
+Two notes on how those were measured. **API prices come from OpenRouter, read for every model on the same day**, so the comparison is not distorted by one provider changing its rates between measurements. **Local times are from a single H200 NVL GPU in one hardware environment**, but each evaluator brings its own library and version dependencies, so small differences between the local numbers are within noise.
+
+| # | Evaluator | Base model | FRANK | FactCC | TofuEval | Transfer ↑ | Overall ↑ | Per 1k | Links |
+| :--: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--: |
+| 🥇 | **DecisionScore-ZS** | d1-ultra | 0.881 | **0.981** | **0.878** | **0.880** | **0.888** | $0.027 | 📄 · 💻 |
+| 🥈 | **DecisionScore-ZS** | JEV 1.13 | 0.870 | 0.970 | 0.872 | 0.874 | 0.871 | $0.037 | 📄 · 💻 |
+| 🥉 | **DecisionScore-FT** | d1-2B (1.9B) | 0.874 | 0.953 | 0.808 | 0.853 | 0.850 | 16.6 s | 📄 · 💻 |
+| 4 | G-Eval | GPT-5.6-terra | 0.779 | 0.926 | 0.811 | 0.819 | 0.815 | $1.93 | [📄](https://aclanthology.org/2023.emnlp-main.153/ "paper") [💻](https://github.com/nlpyang/geval "code") |
+| 5 | FineSurE | GPT-5.6-terra | 0.805 | 0.927 | 0.774 | 0.806 | 0.795 | $4.50 | [📄](https://aclanthology.org/2024.acl-long.51/ "paper") [💻](https://github.com/DISL-Lab/FineSurE-ACL24 "code") |
+| 6 | MiniCheck | Flan-T5-Large | 0.791 | 0.846 | 0.831 | 0.795 | 0.777 | 37.3 s | [📄](https://aclanthology.org/2024.emnlp-main.499/ "paper") [💻](https://github.com/Liyan06/MiniCheck "code") |
+| 7 | AlignScore | RoBERTa-base | 0.810 | 0.887 | 0.789 | 0.793 | 0.747 | 20.4 s | [📄](https://aclanthology.org/2023.acl-long.634/ "paper") [💻](https://github.com/yuh-zha/AlignScore "code") |
+| 8 | SummaC-Conv | ALBERT-xlarge | 0.826 | 0.923 | 0.596 | 0.743 | 0.721 | 31.5 s | [📄](https://aclanthology.org/2022.tacl-1.10/ "paper") [💻](https://github.com/tingofurro/summac "code") |
+| 9 | UniEval | T5-v1.1-Large | 0.780 | 0.805 | 0.515 | 0.684 | 0.712 | 42.1 s | [📄](https://aclanthology.org/2022.emnlp-main.131/ "paper") [💻](https://github.com/maszhongming/UniEval "code") |
+| 10 | QuestEval | QA pipeline | 0.761 | 0.767 | 0.628 | 0.688 | 0.672 | 509 s | [📄](https://aclanthology.org/2021.emnlp-main.529/ "paper") [💻](https://github.com/ThomasScialom/QuestEval "code") |
+
+Zero-shot, with no training whatsoever, d1-ultra beats the strongest baseline by 7.3 points while costing about **1/70** as much. The fine-tuned 2B model beats every baseline including both hosted judges, and runs on one local GPU faster than any trained scorer.
+
+<Collapsible summary="Per-benchmark table — all ten metrics across seven benchmarks">
+  <Wide>
+    <ScrollableFigure minWidth="52rem">
+      <Picture slot="figure" src={tabFaith} maxWidth={WIDE} alt="Table 1: faithfulness evaluation across four training and three transfer benchmarks, comparing PLM-based evaluators, a QA-based evaluator and prompt-based LLM judges against the three DecisionScore variants." />
+      <Fragment slot="caption">Table 1 in the paper, with 95% confidence half-widths.</Fragment>
+    </ScrollableFigure>
+  </Wide>
+</Collapsible>
+
+## Leaderboard 2 — Coverage
+
+Most trained evaluators target faithfulness alone, so this is where the field is thinnest. Pairwise accuracy on REALSumm and SummHay.
+
+| # | Evaluator | Base model | REALSumm ↑ | SummHay ↑ | Per 1k | Links |
+| :--: | :--- | :--- | :---: | :---: | :---: | :--: |
+| 🥇 | **DecisionScore-FT** | d1-2B (1.9B) | **0.632** | 0.828 | 28.7 s | 📄 · 💻 |
+| 🥈 | **DecisionScore-ZS** | d1-ultra | 0.624 | 0.851 | $0.31 | 📄 · 💻 |
+| 🥉 | FineSurE | GPT-5.6-terra | 0.612 | 0.710 | $9.37 | [📄](https://aclanthology.org/2024.acl-long.51/ "paper") [💻](https://github.com/DISL-Lab/FineSurE-ACL24 "code") |
+| 4 | **DecisionScore-ZS** | JEV 1.13 | 0.605 | **0.868** | $0.64 | 📄 · 💻 |
+| 5 | AlignScore | RoBERTa-base | 0.569 | 0.738 | 49.7 s | [📄](https://aclanthology.org/2023.acl-long.634/ "paper") [💻](https://github.com/yuh-zha/AlignScore "code") |
+| 6 | G-Eval | GPT-5.6-terra | 0.555 | 0.840 | $3.11 | [📄](https://aclanthology.org/2023.emnlp-main.153/ "paper") [💻](https://github.com/nlpyang/geval "code") |
+| 7 | QuestEval | QA pipeline | 0.548 | 0.774 | 1,479 s | [📄](https://aclanthology.org/2021.emnlp-main.529/ "paper") [💻](https://github.com/ThomasScialom/QuestEval "code") |
+| 8 | SummaC-Conv | ALBERT-xlarge | 0.534 | 0.699 | 88.2 s | [📄](https://aclanthology.org/2022.tacl-1.10/ "paper") [💻](https://github.com/tingofurro/summac "code") |
+| 9 | MiniCheck | Flan-T5-Large | 0.467 | 0.779 | 68.8 s | [📄](https://aclanthology.org/2024.emnlp-main.499/ "paper") [💻](https://github.com/Liyan06/MiniCheck "code") |
+| 10 | UniEval | T5-v1.1-Large | — | 0.664 | 8.3 s \* | [📄](https://aclanthology.org/2022.emnlp-main.131/ "paper") [💻](https://github.com/maszhongming/UniEval "code") |
+
+\* UniEval's relevance score needs a reference summary, so it is excluded from the REALSumm comparison and its time is not comparable with the reference-free evaluators. Among reference-free local evaluators, DecisionScore-FT is the fastest.
+
+DecisionScore-FT takes the top spot on REALSumm with **one judgment per summary**, while the baselines that come close either call a frontier model per sentence or need a reference.
+
+<Collapsible summary="Coverage table with Spearman correlations">
+  <ScrollableFigure minWidth="40rem">
+    <Picture slot="figure" src={tabCoverage} maxWidth={COLUMN} alt="Table 2: coverage evaluation on REALSumm and SummHay, reporting pairwise accuracy and Spearman correlation." />
+    <Fragment slot="caption">Table 2 in the paper.</Fragment>
+  </ScrollableFigure>
+</Collapsible>
+
+## Introduction
+
+A **decision model** is post-trained to answer rather than to write. Given a document, a candidate summary and a prompt, it returns the probability of "Yes" in a single forward pass, and we use that probability directly as a graded quality score:
+
+$$
+\mathrm{DS}(d, s, p) = P_\theta(y = 1 \mid d, s, p)
+$$
+
+The questions are the literal prompts, not a rating rubric. For faithfulness: *"Is this summary sentence fully supported by the source document, without contradictions or unsupported factual claims?"* For coverage: *"Is the information in this source sentence stated in or clearly entailed by the summary?"*, weighted by a second question asking whether that sentence is important enough to belong in a summary at all.
+
+We study this in two settings. **DecisionScore-ZS** calls hosted decision models with no training. **DecisionScore-FT** fine-tunes d1-2B, a 1.92B-parameter model, jointly for both dimensions with LoRA, so one model answers either question depending on the prompt. Both are reference-free, and neither needs a generative model at inference time.
+
+<Wide>
+  <Figure>
+    <Picture slot="figure" src={figMethod} maxWidth={WIDE} alt="Overview of DecisionScore. Faithfulness is scored by asking a decision model whether the summary is supported by the document. Coverage is scored by splitting the document into sentences, weighting each by importance, and asking whether the summary covers it. The fine-tuned model evaluates both dimensions directly at the summary level." />
+    <Fragment slot="caption">Faithfulness is one question about the whole summary. Coverage, zero-shot, is an importance-weighted average over sentence judgments; the fine-tuned model answers it directly.</Fragment>
+  </Figure>
+</Wide>
+
+## Analysis
+
+Why does dropping the written rating help? Because a rating an LLM writes out has very few distinct values, and an evaluator that gives two summaries the **same** score cannot rank them — it can only guess, which is a pairwise accuracy of exactly 0.500.
+
+Over 14,635 NewsLLM summary pairs that human annotators rated differently:
+
+<PlainTable
+  head={[
+    "Evaluator",
+    "Base model",
+    "Tie rate \u2193",
+    "PairAcc on its tied pairs",
+    "Overall PairAcc \u2191",
+  ]}
+  rows={[
+    ["G-Eval", "GPT-5.6-terra", "35.3%", "0.500", "0.702"],
+    ["FineSurE", "GPT-5.6-terra", "25.0%", "0.500", "0.778"],
+    ["MiniCheck", "Flan-T5-Large", "0.03%", "\u2014", "0.753"],
+    ["DecisionScore-ZS", "d1-ultra", "0.2%", "\u2014", "0.802"],
+    ["DecisionScore-FT", "d1-2B (1.9B)", "0.2%", "\u2014", "0.825"],
+  ]}
+/>
+
+On the pairs G-Eval ties, DecisionScore-FT reaches **0.797** and DS-ZS **0.743**, against G-Eval's forced 0.500. Roughly **85% of DS-FT's total gain over G-Eval** comes from those pairs alone; against FineSurE they account for the entire net improvement.
+
+The honest caveat is in the table: MiniCheck almost never ties and still loses to DS-FT by 7.2 points. Resolution is necessary, not sufficient — a score that can express a difference still has to express the right one.
+
+<Wide>
+  <Figure>
+    <Picture slot="figure" src={figTies} maxWidth={WIDE} alt="Pairwise accuracy split by whether the baseline assigned the two summaries identical scores. On tied pairs DecisionScore gains 29.7 points over G-Eval and 20.8 over FineSurE; on pairs the baseline already separates, the gap is small." />
+    <Fragment slot="caption">Pairs split by whether the baseline gave both summaries the same score. On the pairs it separates, we gain little. On the pairs it ties, we gain almost thirty points.</Fragment>
+  </Figure>
+</Wide>
+
+Widening the rating scale does not fix it. Going from 1–5 to 1–100 cuts G-Eval's tied pairs only from 34.9% to 23.8%, no wider scale beats the 1–5 scale significantly, and 58.3% of summaries still receive the maximum score. The limit is not how many grades exist but whether the model uses them.
+
+Nor is it a property of the particular model. Fine-tuning a generative model of the same size, Qwen3.5-2B, to emit probabilities instead of written ratings lifts its SummEval pairwise accuracy from 0.741 to 0.856 and drops its tie rate from 49.0% to 1.4%. **The output format is doing the work, not the backbone.**
+
+## Release
+
+We will release our code and the trained model.
+
+## BibTeX
+
+```bibtex
+@misc{yuan2026decisionscore,
+  title         = {DecisionScore: Exploring Decision Models for Summarization Evaluation},
+  author        = {Yuan, Haohan and Niu, Xi and Tan, Zhen and Xu, Depeng and Zhang, Haopeng},
+  year          = {2026},
+  eprint        = {ARXIV_ID},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL}
+}
+```
+
+## References
+
+[^ref]

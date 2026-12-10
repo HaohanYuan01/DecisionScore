@@ -1,0 +1,39 @@
+---
+// Leaderboards are the page's primary content, so tables break out of the text
+// column to the width the wide figures use, and are styled as a ruled grid
+// rather than Tailwind Typography's default bottom-borders-only look: with ten
+// columns of near-identical decimals, vertical rules are what let the eye track
+// a row across. They scroll rather than overflow when a window cannot fit them.
+//
+// The wrapper holds the same 60rem the wide figures use (min-width wins over
+// max-width in CSS, so an earlier min-w-full here silently widened it to the
+// viewport); below 54rem the outer div scrolls instead.
+//
+// Our own rows are tinted by :has() — every DecisionScore row bolds the
+// evaluator name in the second cell, and nothing else in these tables does.
+---
+
+<div class="full-bleed overflow-x-auto px-6 py-2">
+  <div
+    class="mx-auto w-[min(60rem,100%)] min-w-[54rem] overflow-hidden rounded-lg border border-zinc-300 dark:border-zinc-700"
+  >
+    <table
+      class:list={[
+        "m-0 w-full border-collapse text-[0.84rem] leading-tight",
+        "[&_th]:border [&_td]:border [&_th]:border-zinc-300 [&_td]:border-zinc-300",
+        "dark:[&_th]:border-zinc-700 dark:[&_td]:border-zinc-700",
+        "[&_th]:px-2.5 [&_td]:px-2.5 [&_th]:py-2 [&_td]:py-1.5",
+        "[&_td]:align-middle [&_th]:whitespace-nowrap",
+        "[&_thead_th]:bg-zinc-100 [&_thead_th]:font-semibold",
+        "dark:[&_thead_th]:bg-zinc-800",
+        "[&_tbody_tr:nth-child(even)]:bg-zinc-50/70",
+        "dark:[&_tbody_tr:nth-child(even)]:bg-zinc-800/40",
+        "[&_tbody_tr:has(td:nth-child(2)_strong)]:bg-sky-50",
+        "dark:[&_tbody_tr:has(td:nth-child(2)_strong)]:bg-sky-950/40",
+        "[&_td_a]:no-underline [&_td_a:hover]:underline",
+      ]}
+    >
+      <slot />
+    </table>
+  </div>
+</div>

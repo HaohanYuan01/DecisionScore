@@ -1,0 +1,6 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=8in,paperheight=11in,margin=0.25in]{geometry}
+\input{_preamble.tex}
+\begin{document}
+\input{tables/tab_main.tex}
+\end{document}
