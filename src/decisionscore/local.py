@@ -72,7 +72,12 @@ def load(device: str = "cuda", adapter: Path | None | _Auto = DEFAULT_ADAPTER):
             raise RuntimeError(f"adapter step is {metrics.get('step')}, expected {STEP}")
         from peft import PeftModel
 
-        engine.model = PeftModel.from_pretrained(model, str(adapter))
+        # torch_device is explicit because PEFT does not look at where the model
+        # already is: load_adapter falls back to infer_device(), which answers
+        # "cuda" whenever torch.cuda.is_available() does. That is true under
+        # ZeroGPU's CUDA emulation outside a @spaces.GPU function, where the
+        # direct safetensors load it then attempts has no real GPU to land on.
+        engine.model = PeftModel.from_pretrained(model, str(adapter), torch_device="cpu")
         engine.model.eval()
         engine.model.config.use_cache = False
         for param in engine.model.parameters():
