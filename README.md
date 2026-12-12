@@ -4,7 +4,7 @@ Reference implementation of **DecisionScore: Exploring Decision Models for Summa
 
 DecisionScore scores how well a summary is supported by its source, or how much of the source it covers. The output is P(Yes) for one question — one forward pass, no generated text.
 
-[**Project page**](https://haohanyuan01.github.io/DecisionScore/) · [**Paper**](https://haohanyuan01.github.io/DecisionScore/paper.pdf) · [**DS-FT adapter on Hugging Face**](https://huggingface.co/HaohanYuan01/DecisionScore-FT)
+[**Project page**](https://haohanyuan01.github.io/DecisionScore/) · [**arXiv**](https://arxiv.org/abs/2612.15773) · [**PDF**](https://haohanyuan01.github.io/DecisionScore/paper.pdf) · [**DS-FT adapter on Hugging Face**](https://huggingface.co/HaohanYuan01/DecisionScore-FT)
 
 ```
 DecisionScore/
@@ -126,7 +126,7 @@ DS-ZS has no local weights; `d1-ultra` and `jev-1.13` are called from the same p
   title         = {DecisionScore: Exploring Decision Models for Summarization Evaluation},
   author        = {Yuan, Haohan and Niu, Xi and Tan, Zhen and Xu, Depeng and Zhang, Haopeng},
   year          = {2026},
-  eprint        = {ARXIV_ID},
+  eprint        = {2612.15773},
   archivePrefix = {arXiv},
   primaryClass  = {cs.CL}
 }
