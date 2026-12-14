@@ -18,6 +18,50 @@ Two models:
 - **DS-FT** is a LoRA adapter on [LiquidAI/d1-2B](https://huggingface.co/LiquidAI/d1-2B), revision `652f920e544ea37f81e4b0ce89b81d4ed0da90b1`. It is published at [HaohanYuan01/DecisionScore-FT](https://huggingface.co/HaohanYuan01/DecisionScore-FT) and downloaded on first use.
 - **DS-ZS** is the zero-shot decision model, either `d1-ultra` or `jev-1.13`, called through the decisions API.
 
+## Leaderboards
+
+**Per 1k** reports the estimated OpenRouter API cost or the wall-clock time on a single H200 NVL for scoring 1,000 summaries.
+
+### Faithfulness
+
+Ranked by **Overall**. FRANK, FactCC, and TofuEval are held-out benchmarks reported as AUROC. **Transfer** averages five held-out metrics. **Overall** averages ten metrics across seven benchmarks.
+
+| Rank | Evaluator | Base model | FRANK | FactCC | TofuEval | Transfer ↑ | Overall ↑ | Per 1k | Links |
+| :--: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--: |
+| 1 | **DecisionScore-ZS** | d1-ultra | 0.881 | **0.981** | **0.878** | **0.880** | **0.888** | \$0.027 | [Paper](https://arxiv.org/abs/2612.15773) · [Code](https://github.com/HaohanYuan01/DecisionScore) |
+| 2 | **DecisionScore-ZS** | JEV 1.13 | 0.870 | 0.970 | 0.872 | 0.874 | 0.871 | \$0.037 | [Paper](https://arxiv.org/abs/2612.15773) · [Code](https://github.com/HaohanYuan01/DecisionScore) |
+| 3 | **DecisionScore-FT** | d1-2B (1.9B) | 0.874 | 0.953 | 0.808 | 0.853 | 0.850 | 16.6 s | [Paper](https://arxiv.org/abs/2612.15773) · [Code](https://github.com/HaohanYuan01/DecisionScore) |
+| 4 | G-Eval | GPT-5.6-terra | 0.779 | 0.926 | 0.811 | 0.819 | 0.815 | \$1.93 | [Paper](https://aclanthology.org/2023.emnlp-main.153/ "paper") · [Code](https://github.com/nlpyang/geval "code") |
+| 5 | FineSurE | GPT-5.6-terra | 0.805 | 0.927 | 0.774 | 0.806 | 0.795 | \$4.50 | [Paper](https://aclanthology.org/2024.acl-long.51/ "paper") · [Code](https://github.com/DISL-Lab/FineSurE-ACL24 "code") |
+| 6 | MiniCheck | Flan-T5-Large | 0.791 | 0.846 | 0.831 | 0.795 | 0.777 | 37.3 s | [Paper](https://aclanthology.org/2024.emnlp-main.499/ "paper") · [Code](https://github.com/Liyan06/MiniCheck "code") |
+| 7 | AlignScore | RoBERTa-base | 0.810 | 0.887 | 0.789 | 0.793 | 0.747 | 20.4 s | [Paper](https://aclanthology.org/2023.acl-long.634/ "paper") · [Code](https://github.com/yuh-zha/AlignScore "code") |
+| 8 | SummaC-Conv | ALBERT-xlarge | 0.826 | 0.923 | 0.596 | 0.743 | 0.721 | 31.5 s | [Paper](https://aclanthology.org/2022.tacl-1.10/ "paper") · [Code](https://github.com/tingofurro/summac "code") |
+| 9 | UniEval | T5-v1.1-Large | 0.780 | 0.805 | 0.515 | 0.684 | 0.712 | 42.1 s | [Paper](https://aclanthology.org/2022.emnlp-main.131/ "paper") · [Code](https://github.com/maszhongming/UniEval "code") |
+| 10 | QuestEval | QA pipeline | 0.761 | 0.767 | 0.628 | 0.688 | 0.672 | 509 s | [Paper](https://aclanthology.org/2021.emnlp-main.529/ "paper") · [Code](https://github.com/ThomasScialom/QuestEval "code") |
+
+[Full faithfulness results and confidence intervals](https://haohanyuan01.github.io/DecisionScore/#leaderboard-1--faithfulness)
+
+### Coverage
+
+Pairwise accuracy (PairAcc) on REALSumm and SummHay, ranked by REALSumm.
+
+| Rank | Evaluator | Base model | REALSumm ↑ | SummHay ↑ | Per 1k | Links |
+| :--: | :--- | :--- | :---: | :---: | :---: | :--: |
+| 1 | **DecisionScore-FT** | d1-2B (1.9B) | **0.632** | 0.828 | 28.7 s | [Paper](https://arxiv.org/abs/2612.15773) · [Code](https://github.com/HaohanYuan01/DecisionScore) |
+| 2 | **DecisionScore-ZS** | d1-ultra | 0.624 | 0.851 | \$0.31 | [Paper](https://arxiv.org/abs/2612.15773) · [Code](https://github.com/HaohanYuan01/DecisionScore) |
+| 3 | FineSurE | GPT-5.6-terra | 0.612 | 0.710 | \$9.37 | [Paper](https://aclanthology.org/2024.acl-long.51/ "paper") · [Code](https://github.com/DISL-Lab/FineSurE-ACL24 "code") |
+| 4 | **DecisionScore-ZS** | JEV 1.13 | 0.605 | **0.868** | \$0.64 | [Paper](https://arxiv.org/abs/2612.15773) · [Code](https://github.com/HaohanYuan01/DecisionScore) |
+| 5 | AlignScore | RoBERTa-base | 0.569 | 0.738 | 49.7 s | [Paper](https://aclanthology.org/2023.acl-long.634/ "paper") · [Code](https://github.com/yuh-zha/AlignScore "code") |
+| 6 | G-Eval | GPT-5.6-terra | 0.555 | 0.840 | \$3.11 | [Paper](https://aclanthology.org/2023.emnlp-main.153/ "paper") · [Code](https://github.com/nlpyang/geval "code") |
+| 7 | QuestEval | QA pipeline | 0.548 | 0.774 | 1,479 s | [Paper](https://aclanthology.org/2021.emnlp-main.529/ "paper") · [Code](https://github.com/ThomasScialom/QuestEval "code") |
+| 8 | SummaC-Conv | ALBERT-xlarge | 0.534 | 0.699 | 88.2 s | [Paper](https://aclanthology.org/2022.tacl-1.10/ "paper") · [Code](https://github.com/tingofurro/summac "code") |
+| 9 | MiniCheck | Flan-T5-Large | 0.467 | 0.779 | 68.8 s | [Paper](https://aclanthology.org/2024.emnlp-main.499/ "paper") · [Code](https://github.com/Liyan06/MiniCheck "code") |
+| 10 | UniEval | T5-v1.1-Large | — | 0.664 | 8.3 s \* | [Paper](https://aclanthology.org/2022.emnlp-main.131/ "paper") · [Code](https://github.com/maszhongming/UniEval "code") |
+
+\* UniEval requires a reference summary for relevance scoring. Its REALSumm result is unavailable, and its timing uses a different setup from the reference-free evaluators.
+
+[Full coverage results, including Spearman correlations](https://haohanyuan01.github.io/DecisionScore/#leaderboard-2--coverage)
+
 ## Installation
 
 The reported numbers were produced with PyTorch 2.14.1 and torchvision 0.29.1, both CUDA 13.0 builds, together with Transformers 5.19.0, PEFT 0.21.2 and Accelerate 1.15.0. Those PyTorch wheels are not on PyPI, so install them from PyTorch's cu130 index first:
