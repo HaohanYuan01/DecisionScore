@@ -15,7 +15,7 @@ DecisionScore/
 
 Two models:
 
-- **DS-FT** is a LoRA adapter on [LiquidAI/d1-2B](https://huggingface.co/LiquidAI/d1-2B), revision `652f920e544ea37f81e4b0ce89b81d4ed0da90b1`. It is published at [HaohanYuan01/DecisionScore-FT](https://huggingface.co/HaohanYuan01/DecisionScore-FT) and downloaded on first use.
+- **DS-FT** is a 2B decision model fine-tuned with LoRA from [LiquidAI/d1-2B](https://huggingface.co/LiquidAI/d1-2B), revision `652f920e544ea37f81e4b0ce89b81d4ed0da90b1`. The LoRA adapter is published at [HaohanYuan01/DecisionScore-FT](https://huggingface.co/HaohanYuan01/DecisionScore-FT) and downloaded on first use.
 - **DS-ZS** is the zero-shot decision model, either `d1-ultra` or `jev-1.13`, called through the decisions API.
 
 ## Leaderboards
