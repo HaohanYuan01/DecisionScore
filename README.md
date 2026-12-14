@@ -4,7 +4,7 @@ Reference implementation of **DecisionScore: Exploring Decision Models for Summa
 
 DecisionScore scores how well a summary is supported by its source, or how much of the source it covers. The output is P(Yes) for one question — one forward pass, no generated text.
 
-[**Project page**](https://haohanyuan01.github.io/DecisionScore/) · [**arXiv**](https://arxiv.org/abs/2612.15773) · [**PDF**](https://haohanyuan01.github.io/DecisionScore/paper.pdf) · [**DS-FT adapter on Hugging Face**](https://huggingface.co/HaohanYuan01/DecisionScore-FT)
+[**Project page**](https://haohanyuan01.github.io/DecisionScore/) · [**arXiv**](https://arxiv.org/abs/2612.15773) · [**Online Demo**](https://huggingface.co/spaces/HaohanYuan01/DecisionScore) · [**DS-FT adapter on Hugging Face**](https://huggingface.co/HaohanYuan01/DecisionScore-FT)
 
 ```
 DecisionScore/
